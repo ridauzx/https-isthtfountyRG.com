@@ -1,38 +1,55 @@
 <!DOCTYPE html>
-<html>
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>RG</title>
-    <style>
-        body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            background-color: #f0f0f0;
-            margin: 0;
-            font-family: Arial, sans-serif;
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morocco Art Store - متجر اللوحات</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        
+        const firebaseConfig = {
+            apiKey: "AIzaSyDHXZC4xIJS637l2OI4cQhuh-G-mQBxDK4",
+            authDomain: "ridify-fd375.firebaseapp.com",
+            projectId: "ridify-fd375",
+            storageBucket: "ridify-fd375.firebasestorage.app",
+            messagingSenderId: "130188335439",
+            appId: "1:130188335439:web:2b6980a063f14e632f4d3a"
+        };
+        
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        
+        async function loadProducts() {
+            const productsDiv = document.getElementById('products');
+            const querySnapshot = await getDocs(collection(db, "products"));
+            if(querySnapshot.empty){
+                productsDiv.innerHTML = '<p class="col-span-3 text-center text-gray-500 text-xl">لا توجد منتجات حالياً. أضف منتجات من لوحة التحكم</p>';
+                return;
+            }
+            querySnapshot.forEach((doc) => {
+                const data = doc.data();
+                productsDiv.innerHTML += `
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-2xl transition">
+                    <img src="${data.image}" class="w-full h-64 object-cover" alt="${data.name}">
+                    <div class="p-4">
+                        <h3 class="font-bold text-xl mb-2">${data.name}</h3>
+                        <p class="text-gray-600 mb-3">${data.description}</p>
+                        <p class="text-2xl font-bold text-green-600 mb-4">${data.price} درهم</p>
+                        <a href="https://wa.me/212600000000?text=أريد شراء: ${data.name} بسعر ${data.price} درهم" target="_blank" class="block text-center bg-green-500 hover:bg-green-600 text-white py-2 rounded-lg font-bold">اطلب عبر واتساب</a>
+                    </div>
+                </div>`;
+            });
         }
-        .blue-box {
-            background-color: #007BFF;
-            color: white;
-            padding: 40px 60px;
-            border-radius: 10px;
-            font-size: 24px;
-            font-weight: bold;
-            text-decoration: none;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
-            transition: 0.3s;
-        }
-        .blue-box:hover {
-            background-color: #0056b3;
-            transform: scale(1.05);
-        }
-    </style>
+        loadProducts();
+    </script>
 </head>
-<body>
-    <a href="https://isthtfountyRG.com" class="blue-box" target="_blank">
-        https://isthtfountyRG.com
-    </a>
+<body class="bg-gray-100">
+    <header class="bg-black text-white p-6 text-center">
+        <h1 class="text-3xl font-bold">Morocco Art Store</h1>
+        <p class="text-gray-300 mt-2">أجمل اللوحات الفنية لمنزلك</p>
+    </header>
+    <main id="products" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-6 max-w-7xl mx-auto"></main>
 </body>
 </html>
