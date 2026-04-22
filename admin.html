@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - Morocco Art Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        
+        const firebaseConfig = {
+            apiKey: "AIzaSyDHXZC4xIJS637l2OI4cQhuh-G-mQBxDK4",
+            authDomain: "ridify-fd375.firebaseapp.com",
+            projectId: "ridify-fd375",
+            storageBucket: "ridify-fd375.firebasestorage.app",
+            messagingSenderId: "130188335439",
+            appId: "1:130188335439:web:2b6980a063f14e632f4d3a"
+        };
+        
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        
+        window.addProduct = async () => {
+            const name = document.getElementById('name').value;
+            const price = document.getElementById('price').value;
+            const description = document.getElementById('description').value;
+            const image = document.getElementById('image').value;
+            if(!name || !price || !image) return alert('املأ الاسم والسعر ورابط الصورة');
+            await addDoc(collection(db, "products"), { name, price, description, image });
+            alert('تمت الإضافة بنجاح ✅'); location.reload();
+        }
+        
+        window.deleteProduct = async (id) => {
+            if(confirm('متأكد من الحذف؟')){
+                await deleteDoc(doc(db, "products", id));
+                location.reload();
+            }
+        }
+        
+        async function loadProducts() {
+            const querySnapshot = await getDocs(collection(db, "products"));
+            const list = document.getElementById('list');
+            if(querySnapshot.empty){
+                list.innerHTML = '<p class="text-center text-gray-500">لا توجد منتجات. أضف أول منتج فوق
